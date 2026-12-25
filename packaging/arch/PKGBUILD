@@ -11,7 +11,7 @@ pkgdesc="Command-line animation renderer: scenes, text as exact paths, GPU frame
 arch=('x86_64')
 url="https://github.com/minervarr/manito"
 license=('AGPL3')
-depends=('vulkan-icd-loader' 'gcc-libs')
+depends=('vulkan-icd-loader' 'gcc-libs' 'harfbuzz' 'libx11' 'ffmpeg')
 makedepends=('cmake' 'ninja' 'pkgconf' 'slang' 'vulkan-headers')
 options=('!strip')
 

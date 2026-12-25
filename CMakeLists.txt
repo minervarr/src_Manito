@@ -14,9 +14,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(MANITO_FRAMEWORK_DIR ${CMAKE_CURRENT_SOURCE_DIR}/framework CACHE PATH "Framework")
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (sibling, optional)")
+set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src-vulkan-canvas-engine"   CACHE PATH "src-vulkan-canvas-engine checkout (sibling)")
+set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src-vulkan-font-engine" CACHE PATH "src-vulkan-font-engine checkout (sibling)")
+set(VKC_DIR         "${MINERVARR_ROOT}/src-vulkan-compute-engine"         CACHE PATH "src-vulkan-compute-engine checkout (sibling, optional)")
 set(VCE_BUILD_UI OFF CACHE BOOL "" FORCE)
 set(VCE_WITH_TEXT OFF CACHE BOOL "" FORCE)  # text is paths: no vk_canvas_text
 include(${VK_CANVAS_DIR}/cmake/VceShaders.cmake)

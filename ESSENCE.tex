@@ -15,7 +15,7 @@ Manito is a C++17 engine that renders mathematical animations (the Manim idea) o
 \item \code{engines/parte} (\code{manito\_parte}): resumable, joinable render parts with SHA-256 integrity.
 \item \code{scenes} (\code{manito\_scenes}): the scenes shipped with Manito (FibonacciSpiral, Quadratic, graphs), the Text/MathTex mobject helpers and the scene registry (\code{make\_scene}, \code{all\_scenes}); \code{engines/parte} needs the registry to re-render a part, so the library is essential.
 \end{itemize}
-The top-level \code{CMakeLists.txt} compiles the Slang shaders, adds the sibling libraries and every engine. It configures standalone, with no \code{test\_Manito}.
+The top-level \code{CMakeLists.txt} compiles the Slang shaders, adds the bundled libraries and every engine. It configures standalone, with no \code{test\_Manito}.
 
 \section*{What is deliberately NOT inside, and why}
 \begin{itemize}[nosep]
@@ -29,7 +29,7 @@ The top-level \code{CMakeLists.txt} compiles the Slang shaders, adds the sibling
 Today: nothing; there is no platform repository (no end-user application exists). A real application would add \code{src\_linux\_Manito} (entry point, packaging) containing this repo as a submodule. Needed at build time: a Vulkan SDK, \code{slangc} (shaders), optionally ffmpeg, HarfBuzz, and a Vulkan device for the render tests.
 
 \section*{Libraries}
-Not bundled as submodules in this repository. They are found as \emph{sibling} checkouts named like their repositories (cache variables \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR}, \code{VKC\_DIR}, default \code{../src\_VkCanvasLbLaw}, \code{../src\_VulkanFontEngine}, \code{../src\_VkCompute}): the drawing canvas, the font engine (\code{font\_core}, \code{font\_exact}; flattened layout, no \code{core/}) and the compute layer. Reason (T30 decision): one checkout shared by every application. Proposal: turn them into real submodules named like their repos once VkCanvasLbLaw is flattened (its \code{core/} is still referenced by \code{add\_subdirectory(\${VK\_CANVAS\_DIR}/core)}).
+Bundled as git submodules named like their repositories: \code{src\_VkCanvasLbLaw} (drawing canvas; it nests \code{src\_VulkanFontEngine}, not duplicated) and \code{src\_VkCompute} (GPU compute for exact text). Cache variables \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR} (default \code{\$\{VK\_CANVAS\_DIR\}/src\_VulkanFontEngine}) and \code{VKC\_DIR} override them (for example with sibling checkouts). No platform glue is needed: Manito renders headless. \code{stb\_image\_write.h} comes from \code{src\_VkCanvasLbLaw/first\_party/img\_decode\_kit}. The min\_text\_size generator is not used by Manito.
 
 \section*{How another application embeds it}
 Place this repository (as a submodule named \code{src\_Manito}) next to the three libraries above and \code{add\_subdirectory(src\_Manito)}; link \code{manito\_scene}, \code{manito\_render}, \code{manito\_video}\ldots{} Each engine can also be added alone (\code{add\_subdirectory(src\_Manito/engines/path)}). Include \code{<manito/<engine>/...>}.
@@ -39,5 +39,6 @@ Place this repository (as a submodule named \code{src\_Manito}) next to the thre
 \item 2026-12-26: CLI moved to \code{test\_}; scenes kept (library used by \code{parte}, helpers reused by scene authors). Undo: move \code{cli/} back and re-add \code{add\_subdirectory(cli)}.
 \item 2026-12-26: unused \code{framework/archive\_engine} submodule removed; \code{.gitignore} cleaned (it came from another project).
 \item 2026-12-26: paths adapted to the flattened font engine (\code{\$\{FONT\_ENGINE\_DIR\}} instead of \code{/core}).
+\item 2026-12-26: \code{src\_VkCanvasLbLaw} (flattened) and \code{src\_VkCompute} bundled as submodules; \code{/core} dropped from every path; defaults point at the bundled copies.
 \end{itemize}
 \end{document}

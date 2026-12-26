@@ -16,10 +16,10 @@ get_filename_component(_manito_fw_default "${CMAKE_CURRENT_LIST_DIR}/../../frame
 set(MANITO_ENGINES_DIR "${_manito_engines_default}" CACHE PATH "Directory holding the Manito engines (anim, path, ...)")
 set(MANITO_FRAMEWORK_DIR "${_manito_fw_default}" CACHE PATH "Directory holding the framework (vk_canvas, ...)")
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (sibling, optional)")
+get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VkCanvasLbLaw)")
+set(VKC_DIR         "${MANITO_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (bundled submodule, optional)")
 if(NOT TARGET manito_anim)
   add_subdirectory(${MANITO_ENGINES_DIR}/anim manito_anim_dep)
 endif()
@@ -29,7 +29,7 @@ endif()
 if(NOT TARGET vk_canvas_draw)  # standalone: mirror of the top-level framework setup
   set(VCE_BUILD_UI OFF CACHE BOOL "" FORCE)
   set(VCE_WITH_TEXT OFF CACHE BOOL "" FORCE)  # shapes only
-  add_subdirectory(${VK_CANVAS_DIR}/core core)
+  add_subdirectory(${VK_CANVAS_DIR} core)
 endif()
 add_library(manito_scene STATIC
   src/mobject.cc src/camera.cc src/animations.cc src/scene.cc src/render.cc)

@@ -1,0 +1,6 @@
+[submodule "src_VkCanvasLbLaw"]
+	path = src_VkCanvasLbLaw
+	url = https://github.com/minervarr/src_VkCanvasLbLaw.git
+[submodule "src_VkCompute"]
+	path = src_VkCompute
+	url = https://github.com/minervarr/src_VkCompute.git

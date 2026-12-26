@@ -14,10 +14,10 @@ get_filename_component(_manito_fw_default "${CMAKE_CURRENT_LIST_DIR}/../../frame
 set(MANITO_ENGINES_DIR "${_manito_engines_default}" CACHE PATH "Directory holding the Manito engines (anim, path, ...)")
 set(MANITO_FRAMEWORK_DIR "${_manito_fw_default}" CACHE PATH "Directory holding the framework (vk_canvas, ...)")
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (sibling, optional)")
+get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VkCanvasLbLaw)")
+set(VKC_DIR         "${MANITO_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (bundled submodule, optional)")
 if(NOT TARGET manito_shaders)  # standalone: mirror of the top-level framework setup
   set(VCE_BUILD_UI OFF CACHE BOOL "" FORCE)
   set(VCE_WITH_TEXT OFF CACHE BOOL "" FORCE)  # text is paths: no vk_canvas_text
@@ -34,7 +34,7 @@ if(NOT TARGET manito_shaders)  # standalone: mirror of the top-level framework s
     compute tiling coverage)
   add_custom_target(manito_shaders DEPENDS compile_canvas_shaders
     compile_canvas_compute_shaders)
-  add_subdirectory(${VK_CANVAS_DIR}/core core)
+  add_subdirectory(${VK_CANVAS_DIR} core)
 endif()
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
   enable_testing()
@@ -64,6 +64,6 @@ endif()
 target_include_directories(manito_render PRIVATE ${FONT_ENGINE_DIR})
 target_compile_options(manito_render PRIVATE -ffunction-sections -fdata-sections -Wall -Wextra)
 add_dependencies(manito_render manito_shaders)
-target_include_directories(manito_render SYSTEM PRIVATE ${VK_CANVAS_DIR}/core/capture)  # stb_image_write.h only
+target_include_directories(manito_render SYSTEM PRIVATE ${VK_CANVAS_DIR}/first_party/img_decode_kit)  # stb_image_write.h only
 target_compile_definitions(manito_render PUBLIC
   MANITO_ASSET_ROOT="${CMAKE_BINARY_DIR}/assets/")

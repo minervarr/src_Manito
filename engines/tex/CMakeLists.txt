@@ -30,11 +30,11 @@ endif()
 if(NOT DEFINED FONT_ENGINE_DIR)
 endif()
 if(NOT TARGET font_core)
-  if(NOT EXISTS ${FONT_ENGINE_DIR}/core/CMakeLists.txt)
+  if(NOT EXISTS ${FONT_ENGINE_DIR}/CMakeLists.txt)
     message(FATAL_ERROR "font engine not found at FONT_ENGINE_DIR=${FONT_ENGINE_DIR} "
       "(git submodule update --init --recursive)")
   endif()
-  add_subdirectory(${FONT_ENGINE_DIR}/core ${CMAKE_BINARY_DIR}/vk_font_core EXCLUDE_FROM_ALL)
+  add_subdirectory(${FONT_ENGINE_DIR} ${CMAKE_BINARY_DIR}/vk_font_core EXCLUDE_FROM_ALL)
 endif()
 # HarfBuzz is optional: with it Text gets GPOS kerning and real shaping,
 # without it a legacy-kern-table layout (see text.hh).

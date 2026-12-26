@@ -61,7 +61,7 @@ if(TARGET font_exact AND TARGET vkc AND VFE_WITH_VKC)
     add_dependencies(manito_render manito_exact_kernels)
   endif()
 endif()
-target_include_directories(manito_render PRIVATE ${FONT_ENGINE_DIR}/core)
+target_include_directories(manito_render PRIVATE ${FONT_ENGINE_DIR})
 target_compile_options(manito_render PRIVATE -ffunction-sections -fdata-sections -Wall -Wextra)
 add_dependencies(manito_render manito_shaders)
 target_include_directories(manito_render SYSTEM PRIVATE ${VK_CANVAS_DIR}/core/capture)  # stb_image_write.h only

@@ -10,8 +10,6 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# ---- framework (generic drawing + Vulkan) --------------------------------
-set(MANITO_FRAMEWORK_DIR ${CMAKE_CURRENT_SOURCE_DIR}/framework CACHE PATH "Framework")
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
@@ -55,4 +53,3 @@ foreach(e anim path tex scene render video)
 endforeach()
 add_subdirectory(scenes)
 add_subdirectory(${MANITO_ENGINES_DIR}/parte engines/parte)
-add_subdirectory(cli)

@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{src\_Manito --- ESSENCE}\author{Manito}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What the essential code is}
+Manito is a C++17 engine that renders mathematical animations (the Manim idea) on the GPU, deterministically, to video. The repository root \emph{is} the engine; it has no interface of its own. It is a set of independent static libraries, each in \code{engines/<name>} (own \code{include/manito/<name>/} and \code{src/}, also configurable alone), plus one library of scenes:
+\begin{itemize}[nosep]
+\item \code{engines/anim} (\code{manito\_anim}): rate functions, tweens, timeline. No dependencies.
+\item \code{engines/path} (\code{manito\_path}): Bezier paths, SVG path parser, sampling.
+\item \code{engines/tex} (\code{manito\_tex}): text and MathTex to paths, exact coverage; uses the font engine.
+\item \code{engines/scene} (\code{manito\_scene}): mobjects, camera, animations, scene graph and its drawing.
+\item \code{engines/render} (\code{manito\_render}): frame renderer on Vulkan, optional X11 surface.
+\item \code{engines/video} (\code{manito\_video}): video writer (ffmpeg, NVENC when available).
+\item \code{engines/parte} (\code{manito\_parte}): resumable, joinable render parts with SHA-256 integrity.
+\item \code{scenes} (\code{manito\_scenes}): the scenes shipped with Manito (FibonacciSpiral, Quadratic, graphs), the Text/MathTex mobject helpers and the scene registry (\code{make\_scene}, \code{all\_scenes}); \code{engines/parte} needs the registry to re-render a part, so the library is essential.
+\end{itemize}
+The top-level \code{CMakeLists.txt} compiles the Slang shaders, adds the sibling libraries and every engine. It configures standalone, with no \code{test\_Manito}.
+
+\section*{What is deliberately NOT inside, and why}
+\begin{itemize}[nosep]
+\item The \code{manito} command line (\code{cli/src/main.cc}, ``\code{manito -q h scene Name}''): it is a developer tool (no end-user interface; the user is a person who writes scenes in C++). Moved to \code{test\_Manito/cli}, whose CMake defines the target \code{manito}; the end-to-end tests drive it.
+\item Tests, size probes, reference frames, Python end-to-end scripts: \code{test\_Manito}. Documentation and decision log: \code{doc\_Manito}.
+\item Packaging (\code{packaging/arch/PKGBUILD}) is in \code{test\_Manito} (it packages the developer CLI).
+\item The unused submodule \code{framework/archive\_engine}: nothing in the build referenced it; removed (src\_ArchiveEngine stays a repository of its own).
+\end{itemize}
+
+\section*{What each platform must provide}
+Today: nothing; there is no platform repository (no end-user application exists). A real application would add \code{src\_linux\_Manito} (entry point, packaging) containing this repo as a submodule. Needed at build time: a Vulkan SDK, \code{slangc} (shaders), optionally ffmpeg, HarfBuzz, and a Vulkan device for the render tests.
+
+\section*{Libraries}
+Not bundled as submodules in this repository. They are found as \emph{sibling} checkouts named like their repositories (cache variables \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR}, \code{VKC\_DIR}, default \code{../src\_VkCanvasLbLaw}, \code{../src\_VulkanFontEngine}, \code{../src\_VkCompute}): the drawing canvas, the font engine (\code{font\_core}, \code{font\_exact}; flattened layout, no \code{core/}) and the compute layer. Reason (T30 decision): one checkout shared by every application. Proposal: turn them into real submodules named like their repos once VkCanvasLbLaw is flattened (its \code{core/} is still referenced by \code{add\_subdirectory(\${VK\_CANVAS\_DIR}/core)}).
+
+\section*{How another application embeds it}
+Place this repository (as a submodule named \code{src\_Manito}) next to the three libraries above and \code{add\_subdirectory(src\_Manito)}; link \code{manito\_scene}, \code{manito\_render}, \code{manito\_video}\ldots{} Each engine can also be added alone (\code{add\_subdirectory(src\_Manito/engines/path)}). Include \code{<manito/<engine>/...>}.
+
+\section*{Decisions}
+\begin{itemize}[nosep]
+\item 2026-12-26: CLI moved to \code{test\_}; scenes kept (library used by \code{parte}, helpers reused by scene authors). Undo: move \code{cli/} back and re-add \code{add\_subdirectory(cli)}.
+\item 2026-12-26: unused \code{framework/archive\_engine} submodule removed; \code{.gitignore} cleaned (it came from another project).
+\item 2026-12-26: paths adapted to the flattened font engine (\code{\$\{FONT\_ENGINE\_DIR\}} instead of \code{/core}).
+\end{itemize}
+\end{document}

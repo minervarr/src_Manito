@@ -18,13 +18,13 @@ set(MANITO_ENGINES_DIR "${_manito_engines_default}" CACHE PATH "Directory holdin
 set(MANITO_FRAMEWORK_DIR "${_manito_fw_default}" CACHE PATH "Directory holding the framework (vk_canvas, ...)")
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src-vulkan-canvas-engine"   CACHE PATH "src-vulkan-canvas-engine checkout (sibling)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src-vulkan-font-engine" CACHE PATH "src-vulkan-font-engine checkout (sibling)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src-vulkan-compute-engine"         CACHE PATH "src-vulkan-compute-engine checkout (sibling, optional)")
+set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (sibling)")
+set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (sibling)")
+set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (sibling, optional)")
 if(NOT TARGET manito_path)
   add_subdirectory(${MANITO_ENGINES_DIR}/path manito_path_dep)
 endif()
-# The font engine (https://github.com/minervarr/vulkan_font_engine, now src-vulkan-font-engine) is a
+# The font engine (https://github.com/minervarr/vulkan_font_engine, now src_VulkanFontEngine) is a
 # separate submodule next to vk_canvas. Only its CPU target font_core is built
 # (EXCLUDE_FROM_ALL: font_gpu and the Vulkan side stay out unless linked).
 if(NOT DEFINED FONT_ENGINE_DIR)

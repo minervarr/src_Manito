@@ -18,7 +18,7 @@
 #ifdef MANITO_HAVE_VKC
 #include <vkc/context.hh>
 #endif
-#include "x11_surface.hh"
+#include "manito/render/surface.hh"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -62,14 +62,16 @@ struct FrameRenderer::Impl {
   uint32_t prev_w = 0, prev_h = 0;
   bool have_prev = false;
   Path prev_path = Path::Ordered;
-  // Headless surface when the driver has one (Mesa); otherwise an unmapped X11
-  // window (NVIDIA proprietary). MANITO_SURFACE=x11 forces the X11 one.
+  // Headless surface when the driver has one (Mesa); otherwise the one the platform installed
+  // (manito/render/surface.hh). MANITO_SURFACE=platform forces the installed one.
   static std::unique_ptr<SurfaceProvider> make_surface(uint32_t w, uint32_t h) {
     const char* force = std::getenv("MANITO_SURFACE");
-    const bool want_x11 = force && std::string(force) == "x11";
-    if (!want_x11 && headless_surface_supported()) return std::make_unique<HeadlessSurfaceProvider>(w, h);
-    if (x11_available()) return std::make_unique<X11Surface>(w, h);
-    throw std::runtime_error("VK_EXT_headless_surface not available (and no X11 display)");
+    const bool want_platform = force && std::string(force) != "headless";
+    if (!want_platform && headless_surface_supported()) return std::make_unique<HeadlessSurfaceProvider>(w, h);
+    if (fallback_surface()) {
+      if (auto surface = fallback_surface()(w, h)) return surface;
+    }
+    throw std::runtime_error("VK_EXT_headless_surface not available and no platform surface installed or usable");
   }
   Impl(uint32_t w, uint32_t h, const std::string& root)
       : assets(root), surface(make_surface(w, h)), renderer(*surface, assets, 3) {

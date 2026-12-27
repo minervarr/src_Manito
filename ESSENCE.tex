@@ -10,7 +10,7 @@ Manito is a C++17 engine that renders mathematical animations (the Manim idea) o
 \item \code{engines/path} (\code{manito\_path}): Bezier paths, SVG path parser, sampling.
 \item \code{engines/tex} (\code{manito\_tex}): text and MathTex to paths, exact coverage; uses the font engine.
 \item \code{engines/scene} (\code{manito\_scene}): mobjects, camera, animations, scene graph and its drawing.
-\item \code{engines/render} (\code{manito\_render}): frame renderer on Vulkan, optional X11 surface.
+\item \code{engines/render} (\code{manito\_render}): frame renderer on Vulkan. It uses \code{VK\_EXT\_headless\_surface}; for drivers without it the program installs a surface through \code{manito/render/surface.hh} (X11 copy in \code{test\_Manito/x11}, recipe in \code{doc\_Manito/docs/x11\_surface.tex}).
 \item \code{engines/video} (\code{manito\_video}): video writer (ffmpeg, NVENC when available).
 \item \code{engines/parte} (\code{manito\_parte}): resumable, joinable render parts with SHA-256 integrity.
 \item \code{scenes} (\code{manito\_scenes}): the scenes shipped with Manito (FibonacciSpiral, Quadratic, graphs), the Text/MathTex mobject helpers and the scene registry (\code{make\_scene}, \code{all\_scenes}); \code{engines/parte} needs the registry to re-render a part, so the library is essential.

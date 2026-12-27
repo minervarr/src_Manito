@@ -18,9 +18,9 @@ set(MANITO_ENGINES_DIR "${_manito_engines_default}" CACHE PATH "Directory holdin
 set(MANITO_FRAMEWORK_DIR "${_manito_fw_default}" CACHE PATH "Directory holding the framework (vk_canvas, ...)")
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
-set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VkCanvasLbLaw)")
-set(VKC_DIR         "${MANITO_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (bundled submodule, optional)")
+set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VulkanCanvas"   CACHE PATH "src_VulkanCanvas (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
+set(VKC_DIR         "${MANITO_ROOT}/src_VulkanCompute"         CACHE PATH "src_VulkanCompute checkout (bundled submodule, optional)")
 set(MANITO_SCENES_DIR "${_manito_scenes_default}" CACHE PATH "The scenes library (manito_scenes), not an engine")
 if(NOT DEFINED CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)

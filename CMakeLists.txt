@@ -12,9 +12,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
 get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}" ABSOLUTE)
-set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
-set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VkCanvasLbLaw)")
-set(VKC_DIR         "${MANITO_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (bundled submodule, optional)")
+set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VulkanCanvas"   CACHE PATH "src_VulkanCanvas (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
+set(VKC_DIR         "${MANITO_ROOT}/src_VulkanCompute"         CACHE PATH "src_VulkanCompute checkout (bundled submodule, optional)")
 set(VCE_BUILD_UI OFF CACHE BOOL "" FORCE)
 set(VCE_WITH_TEXT OFF CACHE BOOL "" FORCE)  # text is paths: no vk_canvas_text
 include(${VK_CANVAS_DIR}/cmake/VceShaders.cmake)

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// SHA-256 (FIPS 180-4). Copied from musicAudioCreator (include/nava/sha256.hh and
-// src/sha256.cc, same author), renamed namespace nava -> manito::parte.
+// SHA-256 (FIPS 180-4): thin wrapper over arc::Sha256 of src_ArchiveEngine (hardware SHA instructions when present).
 #pragma once
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
+
+#include "arc/sha256.hh"
 
 namespace manito::parte {
 
@@ -18,11 +19,7 @@ public:
     std::array<std::uint8_t, 32> digest();      // finishes; the object must not be updated afterwards
     std::string hex();                          // digest() as 64 lowercase hexadecimal characters
 private:
-    void block(const std::uint8_t* p);
-    std::uint32_t h_[8];
-    std::uint8_t buf_[64];
-    std::size_t used_ = 0;
-    std::uint64_t total_ = 0;
+    arc::Sha256 impl_;
 };
 
 std::string sha256_hex(std::string_view data);

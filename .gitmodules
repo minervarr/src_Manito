@@ -4,3 +4,6 @@
 [submodule "src_VkCompute"]
 	path = src_VkCompute
 	url = https://github.com/minervarr/src_VkCompute.git
+[submodule "src_ArchiveEngine"]
+	path = src_ArchiveEngine
+	url = https://github.com/minervarr/src_ArchiveEngine.git

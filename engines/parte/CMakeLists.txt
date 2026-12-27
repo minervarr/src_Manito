@@ -89,7 +89,7 @@ add_library(manito_parte STATIC src/sha256.cc src/parte.cc src/render_part.cc)
 add_library(manito::parte ALIAS manito_parte)
 target_include_directories(manito_parte PUBLIC include)
 target_compile_features(manito_parte PUBLIC cxx_std_17)
-target_link_libraries(manito_parte PUBLIC manito_scenes manito_render ZLIB::ZLIB)
+target_link_libraries(manito_parte PUBLIC manito_scenes manito_render ZLIB::ZLIB arc_util)
 target_compile_options(manito_parte PRIVATE -Wall -Wextra)
 target_compile_definitions(manito_parte PRIVATE
   MANITO_VERSION="${MANITO_VERSION_STR}"

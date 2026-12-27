@@ -29,13 +29,14 @@ The top-level \code{CMakeLists.txt} compiles the Slang shaders, adds the bundled
 Today: nothing; there is no platform repository (no end-user application exists). A real application would add \code{src\_linux\_Manito} (entry point, packaging) containing this repo as a submodule. Needed at build time: a Vulkan SDK, \code{slangc} (shaders), optionally ffmpeg, HarfBuzz, and a Vulkan device for the render tests.
 
 \section*{Libraries}
-Bundled as git submodules named like their repositories: \code{src\_VkCanvasLbLaw} (drawing canvas; it nests \code{src\_VulkanFontEngine}, not duplicated) and \code{src\_VkCompute} (GPU compute for exact text). Cache variables \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR} (default \code{\$\{VK\_CANVAS\_DIR\}/src\_VulkanFontEngine}) and \code{VKC\_DIR} override them (for example with sibling checkouts). No platform glue is needed: Manito renders headless. \code{stb\_image\_write.h} comes from \code{src\_VkCanvasLbLaw/first\_party/img\_decode\_kit}. The min\_text\_size generator is not used by Manito.
+Bundled as git submodules named like their repositories: \code{src\_ArchiveEngine} (only its \code{util} module is built, for \code{arc::Sha256} in \code{engines/parte}), \code{src\_VkCanvasLbLaw} (drawing canvas; it nests \code{src\_VulkanFontEngine}, not duplicated) and \code{src\_VkCompute} (GPU compute for exact text). Cache variables \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR} (default \code{\$\{VK\_CANVAS\_DIR\}/src\_VulkanFontEngine}) and \code{VKC\_DIR} override them (for example with sibling checkouts). No platform glue is needed: Manito renders headless. \code{stb\_image\_write.h} comes from \code{src\_VkCanvasLbLaw/first\_party/img\_decode\_kit}. The min\_text\_size generator is not used by Manito.
 
 \section*{How another application embeds it}
 Place this repository (as a submodule named \code{src\_Manito}) next to the three libraries above and \code{add\_subdirectory(src\_Manito)}; link \code{manito\_scene}, \code{manito\_render}, \code{manito\_video}\ldots{} Each engine can also be added alone (\code{add\_subdirectory(src\_Manito/engines/path)}). Include \code{<manito/<engine>/...>}.
 
 \section*{Decisions}
 \begin{itemize}[nosep]
+\item 2026-12-27: the private SHA-256 of \code{engines/parte} (a copy from musicAudioCreator) is replaced by \code{arc::Sha256} of \code{src\_ArchiveEngine}; \code{manito::parte::Sha256} and \code{sha256\_hex} keep their API and results. Undo: restore the old file and drop the submodule.
 \item 2026-12-26: CLI moved to \code{test\_}; scenes kept (library used by \code{parte}, helpers reused by scene authors). Undo: move \code{cli/} back and re-add \code{add\_subdirectory(cli)}.
 \item 2026-12-26: unused \code{framework/archive\_engine} submodule removed; \code{.gitignore} cleaned (it came from another project).
 \item 2026-12-26: paths adapted to the flattened font engine (\code{\$\{FONT\_ENGINE\_DIR\}} instead of \code{/core}).

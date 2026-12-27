@@ -32,6 +32,13 @@ add_custom_target(manito_shaders DEPENDS compile_canvas_shaders
   compile_canvas_compute_shaders)
 add_subdirectory(${VK_CANVAS_DIR} core)
 
+# src_ArchiveEngine (submodule): only its util module, for arc::Sha256 used by engines/parte (SHA-NI / ARMv8 crypto).
+set(ARC_BUILD_ARCHIVE OFF)
+set(ARC_BUILD_FS OFF)
+set(ARC_BUILD_NET OFF)
+set(ARC_BUILD_TAG OFF)
+add_subdirectory(src_ArchiveEngine)
+
 # ---- Exact text on the GPU (T35): font_exact runs on vk_compute, sharing the Renderer's device.
 # Needs the shared vk_compute checkout and slangc; without either, --exact-text stays on the CPU model.
 if(EXISTS ${VKC_DIR}/CMakeLists.txt AND EXISTS ${FONT_ENGINE_DIR}/cmake/VfeShaders.cmake)

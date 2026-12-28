@@ -1,9 +1,6 @@
 [submodule "src_VulkanCanvas"]
 	path = src_VulkanCanvas
 	url = https://github.com/minervarr/src_VulkanCanvas.git
-[submodule "src_VulkanCompute"]
-	path = src_VulkanCompute
-	url = https://github.com/minervarr/src_VulkanCompute.git
 [submodule "src_ArchiveEngine"]
 	path = src_ArchiveEngine
 	url = https://github.com/minervarr/src_ArchiveEngine.git

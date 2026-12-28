@@ -3,7 +3,7 @@
 // Exact text coverage for Manito paths (T30): the font engine's Exact path (vfe::exact, any affine
 // matrix, no atlas, nothing baked in advance) rasterizes the cubic paths text_glyphs() produces,
 // into an 8-bit coverage bitmap. The engine's CPU model is the reference and runs without Vulkan;
-// pass a vfe::exact::Rasterizer that has a vk_compute device and the same call runs on the GPU
+// pass a vfe::exact::Rasterizer that has a GPU device and the same call runs on the GPU
 // (overlapping contours are redone by the CPU model, as the engine documents).
 #include <cstdint>
 #include <vector>

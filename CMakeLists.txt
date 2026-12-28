@@ -14,7 +14,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}" ABSOLUTE)
 set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VulkanCanvas"   CACHE PATH "src_VulkanCanvas (bundled submodule)")
 set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
-set(VKC_DIR         "${MANITO_ROOT}/src_VulkanCompute"         CACHE PATH "src_VulkanCompute checkout (bundled submodule, optional)")
 set(VCE_BUILD_UI OFF CACHE BOOL "" FORCE)
 set(VCE_WITH_TEXT OFF CACHE BOOL "" FORCE)  # text is paths: no vk_canvas_text
 include(${VK_CANVAS_DIR}/cmake/VceShaders.cmake)
@@ -39,15 +38,13 @@ set(ARC_BUILD_NET OFF)
 set(ARC_BUILD_TAG OFF)
 add_subdirectory(src_ArchiveEngine)
 
-# ---- Exact text on the GPU (T35): font_exact runs on vk_compute, sharing the Renderer's device.
-# Needs the shared vk_compute checkout and slangc; without either, --exact-text stays on the CPU model.
-if(EXISTS ${VKC_DIR}/CMakeLists.txt AND EXISTS ${FONT_ENGINE_DIR}/cmake/VfeShaders.cmake)
-  set(VFE_WITH_VKC ON CACHE BOOL "font_exact uses vk_compute" FORCE)
-  set(VFE_VKC_DIR ${VKC_DIR} CACHE PATH "vk_compute checkout (shared)" FORCE)
+# ---- Exact text on the GPU (T35): font_exact, sharing the Renderer's device.
+# Needs slangc; without it, --exact-text stays on the CPU model.
+if(EXISTS ${FONT_ENGINE_DIR}/cmake/VfeShaders.cmake)
   include(${FONT_ENGINE_DIR}/cmake/VfeShaders.cmake)
   set(VFE_SLANG_EXTRA_FLAGS -fp-mode precise)  # same source-order float ops as the CPU model (T11)
   vfe_compile_slang(manito_exact_kernels ${MANITO_SHADER_DIR} ${FONT_ENGINE_DIR}/shaders_src
-    exact_flatten_vkc exact_area_vkc exact_resolve_vkc)
+    exact_flatten_vkc exact_flatten_vkc_legacy exact_area_vkc exact_area_vkc_legacy exact_resolve_vkc)
   unset(VFE_SLANG_EXTRA_FLAGS)
 endif()
 

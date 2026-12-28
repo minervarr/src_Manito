@@ -15,9 +15,6 @@
 #include "renderer_vk.hh"
 #include "asset_reader.hh"
 #include "exact_gpu.hh"
-#ifdef MANITO_HAVE_VKC
-#include <vkc/context.hh>
-#endif
 #include "manito/render/surface.hh"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -52,9 +49,6 @@ struct FrameRenderer::Impl {
   Renderer renderer;
   Layers layers;
   FrameRenderer::Timing timing;
-#ifdef MANITO_HAVE_VKC
-  std::unique_ptr<vkc::Device> exact_device;  // adopted from `renderer`; must die before it
-#endif
   // Frame reuse: the output is a pure function of the three draw lists (and the
   // fill grid), so an identical list gives identical pixels without the GPU.
   Layers prev;
@@ -86,42 +80,24 @@ FrameRenderer::FrameRenderer(uint32_t w, uint32_t h, std::string root) {
 FrameRenderer::~FrameRenderer() = default;
 
 bool FrameRenderer::init_exact_gpu(vfe::exact::Rasterizer& r, std::string* why) {
-#ifdef MANITO_HAVE_VKC
+#ifdef MANITO_HAVE_EXACT_GPU
   const vce::vk::DeviceInterop info = vce::vk::deviceInterop(impl_->renderer);
-  vkc::ExternalDevice ext;
-  ext.get_instance_proc_addr = reinterpret_cast<void*>(info.getInstanceProcAddr);
-  ext.instance = info.instance;
-  ext.physical_device = info.physicalDevice;
-  ext.device = info.device;
-  ext.queue_family = info.queueFamily;
-  ext.queue_index = info.queueIndex;
-  ext.timeline_semaphore = info.enabled.timelineSemaphore;
-  ext.fp64 = info.enabled.shaderFloat64;
-  ext.int64 = info.enabled.shaderInt64;
-  ext.int16 = info.enabled.shaderInt16;
-  ext.int8 = info.enabled.shaderInt8;
-  ext.storage_16bit = info.enabled.storage16bit;
-  ext.storage_8bit = info.enabled.storage8bit;
-  ext.buffer_device_address = info.enabled.bufferDeviceAddress;
-  ext.memory_budget = info.enabled.memoryBudget;
-  ext.cache_dir = "-";
-  std::vector<vkc::Advisory> adv;
-  auto imp = vkc::import_device(ext, &adv);
-  if (!imp.ok()) {
-    if (why) *why = "vk_compute refused the renderer's device: " + imp.status().message;
-    return false;
-  }
-  impl_->exact_device = std::move(imp.value());
+  vfe::exact::VulkanHost host;  // the renderer's own device and queue
+  host.physicalDevice = info.physicalDevice;
+  host.device = info.device;
+  host.queue = info.queue;
+  host.queueFamily = info.queueFamily;
+  host.shaderInt64 = info.enabled.shaderInt64;
+  host.bufferDeviceAddress = info.enabled.bufferDeviceAddress;
   struct Fwd final : vfe::AssetReader {  // the canvas reader and the font engine's are distinct types
     ::AssetReader& in;
     explicit Fwd(::AssetReader& i) : in(i) {}
     bool read(const char* path, std::vector<uint8_t>& out) override { return in.read(path, out); }
   } exact_assets(impl_->assets);
-  if (!r.initGpu(impl_->exact_device.get(), exact_assets, why)) { impl_->exact_device.reset(); return false; }
-  return true;
+  return r.initGpu(host, exact_assets, why);
 #else
   (void)r;
-  if (why) *why = "built without vk_compute";
+  if (why) *why = "built without the exact-text kernels";
   return false;
 #endif
 }

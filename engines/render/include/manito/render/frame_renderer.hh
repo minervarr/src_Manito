@@ -66,9 +66,9 @@ class FrameRenderer {
   struct Timing { int64_t callback_ns = 0, draw_ns = 0, readback_ns = 0; bool reused = false; };
   const Timing& last_timing() const;
 
-  // Puts the font engine's Exact rasterizer on THIS renderer's Vulkan device (vk_compute imports it:
+  // Puts the font engine's Exact rasterizer on THIS renderer's Vulkan device (imports it:
   // one device, no second context). True when `r` now runs on the GPU. False, with `*why`, when this
-  // build has no vk_compute or the device is refused: `r` then stays on the CPU model, which gives the
+  // build has no exact-text kernels or the device is refused: `r` then stays on the CPU model, which gives the
   // same pixels within one byte. Call before the first render(); the device stays valid while this
   // FrameRenderer lives, so `r` must be destroyed first.
   bool init_exact_gpu(vfe::exact::Rasterizer& r, std::string* why = nullptr);

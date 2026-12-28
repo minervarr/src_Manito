@@ -16,7 +16,6 @@ set(MANITO_FRAMEWORK_DIR "${_manito_fw_default}" CACHE PATH "Directory holding t
 get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VulkanCanvas"   CACHE PATH "src_VulkanCanvas (bundled submodule)")
 set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
-set(VKC_DIR         "${MANITO_ROOT}/src_VulkanCompute"         CACHE PATH "src_VulkanCompute checkout (bundled submodule, optional)")
 if(NOT TARGET manito_scene)
   add_subdirectory(${MANITO_ENGINES_DIR}/scene manito_scene_dep)
 endif()

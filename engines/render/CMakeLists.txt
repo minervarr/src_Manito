@@ -17,7 +17,6 @@ set(MANITO_FRAMEWORK_DIR "${_manito_fw_default}" CACHE PATH "Directory holding t
 get_filename_component(MANITO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 set(VK_CANVAS_DIR   "${MANITO_ROOT}/src_VulkanCanvas"   CACHE PATH "src_VulkanCanvas (bundled submodule)")
 set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine (nested in src_VulkanCanvas)")
-set(VKC_DIR         "${MANITO_ROOT}/src_VulkanCompute"         CACHE PATH "src_VulkanCompute checkout (bundled submodule, optional)")
 if(NOT TARGET manito_shaders)  # standalone: mirror of the top-level framework setup
   set(VCE_BUILD_UI OFF CACHE BOOL "" FORCE)
   set(VCE_WITH_TEXT OFF CACHE BOOL "" FORCE)  # text is paths: no vk_canvas_text
@@ -45,12 +44,11 @@ add_library(manito::render ALIAS manito_render)
 target_include_directories(manito_render PUBLIC include)
 target_compile_features(manito_render PUBLIC cxx_std_17)
 target_link_libraries(manito_render PUBLIC vk_canvas_engine)
-# Exact text on the GPU: font_exact (from the shared font engine) runs on vk_compute, which adopts the
-# Renderer's own device. Only when the top level (or this file) built vk_compute.
-if(TARGET font_exact AND TARGET vkc AND VFE_WITH_VKC)
-  target_link_libraries(manito_render PUBLIC font_exact vkc)
-  target_compile_definitions(manito_render PRIVATE MANITO_HAVE_VKC)
+# Exact text on the GPU: font_exact (from the shared font engine), on the Renderer's own device.
+if(TARGET font_exact)
+  target_link_libraries(manito_render PUBLIC font_exact)
   if(TARGET manito_exact_kernels)
+    target_compile_definitions(manito_render PRIVATE MANITO_HAVE_EXACT_GPU)
     add_dependencies(manito_render manito_exact_kernels)
   endif()
 endif()
